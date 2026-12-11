@@ -1,186 +1,122 @@
 /**
- * Landing Page Pronta — Interactive Landing Page Script
- * Zero dependencies, ultra-fast execution.
+ * Template Base — Script Otimizado (Zero dependências)
+ * Edite apenas o bloco CONFIG abaixo para cada novo cliente.
  */
 
 const CONFIG = {
-  // Número de WhatsApp (DDI 55 + DDD + número, apenas dígitos)
-  whatsappNumber: "5518996923763",
-  // Cole aqui a URL do Web App gerada no Google Apps Script (termina com /exec)
-  googleSheetsWebhookUrl:
-    "https://script.google.com/macros/s/AKfycbwncz3C3XYPgzg8Tk8plw2AW1qD_b4aFuUZwbIoPlHes1sBmXuhHG6oIugEQggmV3Z2Bg/exec",
+  whatsappNumber: "5511999999999", // 55 + DDD + número (apenas dígitos)
+  googleSheetsWebhookUrl: "", // Cole a URL /exec do Apps Script aqui
+  whatsappGreeting: "Olá! Vim pela Landing Page e gostaria de solicitar um orçamento.",
+  thankYouPage: "obrigado.html",
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-  initSmoothCtaFocus();
-  initFaqAccordion();
-  initWhatsAppMask();
-  initLeadForm();
-});
-
-/**
- * Regra do Botão Único: todo CTA rola suavemente para o formulário e foca o primeiro campo.
- */
-function initSmoothCtaFocus() {
-  const ctaLinks = document.querySelectorAll(".cta-scroll");
   const nomeInput = document.getElementById("nome");
-  const targetSection = document.getElementById("orcamento");
+  const target = document.getElementById("orcamento");
 
-  if (!targetSection) return;
-
-  ctaLinks.forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      targetSection.scrollIntoView({ behavior: "smooth", block: "center" });
-
-      if (nomeInput) {
-        setTimeout(() => {
-          nomeInput.focus({ preventScroll: true });
-        }, 450);
-      }
+  // 1. Regra do Botão Único: todo CTA rola até o formulário e foca o nome
+  document.querySelectorAll(".cta-scroll").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (nomeInput) setTimeout(() => nomeInput.focus({ preventScroll: true }), 450);
     });
   });
-}
 
-/**
- * Acordeão acessível para as Dúvidas Frequentes.
- */
-function initFaqAccordion() {
-  const faqItems = document.querySelectorAll(".faq-item");
-
-  faqItems.forEach((item) => {
-    const trigger = item.querySelector(".faq-question");
-    if (!trigger) return;
-
-    trigger.addEventListener("click", () => {
-      const isOpen = item.classList.contains("is-open");
-
-      faqItems.forEach((other) => {
+  // 2. Acordeão do FAQ
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    const btn = item.querySelector(".faq-question");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const open = item.classList.contains("is-open");
+      document.querySelectorAll(".faq-item").forEach((other) => {
         other.classList.remove("is-open");
-        const otherBtn = other.querySelector(".faq-question");
-        if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+        other.querySelector(".faq-question")?.setAttribute("aria-expanded", "false");
       });
-
-      if (!isOpen) {
+      if (!open) {
         item.classList.add("is-open");
-        trigger.setAttribute("aria-expanded", "true");
+        btn.setAttribute("aria-expanded", "true");
       }
     });
   });
-}
 
-/**
- * Máscara automática para telefone/WhatsApp brasileiro.
- */
-function initWhatsAppMask() {
-  const phoneInput = document.getElementById("whatsapp");
-  if (!phoneInput) return;
-
-  phoneInput.addEventListener("input", (event) => {
-    const digits = event.target.value.replace(/\D/g, "").slice(0, 11);
-    let formatted = digits;
-
-    if (digits.length > 6) {
-      const splitPoint = digits.length === 11 ? 7 : 6;
-      formatted = `(${digits.slice(0, 2)}) ${digits.slice(2, splitPoint)}-${digits.slice(splitPoint)}`;
-    } else if (digits.length > 2) {
-      formatted = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-    } else if (digits.length > 0) {
-      formatted = `(${digits}`;
+  // 3. Máscara de WhatsApp brasileiro
+  document.getElementById("whatsapp")?.addEventListener("input", (e) => {
+    const d = e.target.value.replace(/\D/g, "").slice(0, 11);
+    if (d.length > 6) {
+      const p = d.length === 11 ? 7 : 6;
+      e.target.value = `(${d.slice(0, 2)}) ${d.slice(2, p)}-${d.slice(p)}`;
+    } else if (d.length > 2) {
+      e.target.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    } else {
+      e.target.value = d ? `(${d}` : "";
     }
-
-    event.target.value = formatted;
   });
-}
 
-/**
- * Validação e redirecionamento para WhatsApp com mensagem pré-preenchida.
- */
-function initLeadForm() {
+  // 4. Envio para Google Sheets + abertura do WhatsApp
   const form = document.getElementById("lead-form");
   const feedback = document.getElementById("form-feedback");
-  if (!form || !feedback) return;
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
     const nome = form.nome.value.trim();
     const whatsapp = form.whatsapp.value.trim();
     const site = form.site.value.trim();
-    const phoneDigits = whatsapp.replace(/\D/g, "");
-
-    feedback.className = "form-feedback";
-    feedback.textContent = "";
+    const setMsg = (txt, cls) => {
+      if (!feedback) return;
+      feedback.textContent = txt;
+      feedback.className = `form-feedback ${cls}`;
+    };
 
     if (nome.length < 2) {
-      showFeedback(feedback, "Por favor, informe seu nome.", "error");
-      form.nome.focus();
-      return;
+      setMsg("Por favor, informe seu nome.", "error");
+      return form.nome.focus();
     }
-
-    if (phoneDigits.length < 10) {
-      showFeedback(feedback, "Informe um número de WhatsApp válido com DDD.", "error");
-      form.whatsapp.focus();
-      return;
+    if (whatsapp.replace(/\D/g, "").length < 10) {
+      setMsg("Informe um WhatsApp válido com DDD.", "error");
+      return form.whatsapp.focus();
     }
-
     if (site.length < 3) {
-      showFeedback(feedback, "Informe o link do seu site ou @ do Instagram.", "error");
-      form.site.focus();
-      return;
+      setMsg("Informe o link do seu site ou @ do Instagram.", "error");
+      return form.site.focus();
     }
 
-    const message = [
-      `Olá! Vim pela Landing Page e gostaria de solicitar um orçamento.`,
-      ``,
-      `*Nome:* ${nome}`,
-      `*WhatsApp:* ${whatsapp}`,
-      `*Site/Instagram:* ${site}`,
-    ].join("\n");
+    const url = (CONFIG.googleSheetsWebhookUrl || "").trim();
+    if (url) {
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        body: new URLSearchParams({ nome, whatsapp, site, origem: location.href }),
+      }).catch(() => {});
+    }
 
-    const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+    const msg = `${CONFIG.whatsappGreeting}\n\n*Nome:* ${nome}\n*WhatsApp:* ${whatsapp}\n*Site/Instagram:* ${site}`;
+    const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+    try {
+      sessionStorage.setItem("lpp_lead", JSON.stringify({ nome, whatsappUrl: waUrl }));
+    } catch (_) {}
 
-    sendLeadToGoogleSheets({ nome, whatsapp, site });
-
-    showFeedback(
-      feedback,
-      "Tudo certo! Abrindo seu WhatsApp com os dados preenchidos...",
-      "success"
-    );
-
+    setMsg("Tudo certo! Redirecionando e abrindo seu WhatsApp...", "success");
     form.reset();
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-  });
-}
-
-/**
- * Envia o cadastro para o Google Sheets via Google Apps Script Web App.
- * Usa mode: "no-cors" + keepalive para não bloquear o window.open do WhatsApp.
- */
-function sendLeadToGoogleSheets({ nome, whatsapp, site }) {
-  const url = (CONFIG.googleSheetsWebhookUrl || "").trim();
-  if (!url) return;
-
-  const payload = new URLSearchParams({
-    nome,
-    whatsapp,
-    site,
-    origem: window.location.href,
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    if (CONFIG.thankYouPage) {
+      setTimeout(() => { window.location.href = CONFIG.thankYouPage; }, 150);
+    }
   });
 
-  try {
-    fetch(url, {
-      method: "POST",
-      mode: "no-cors",
-      keepalive: true,
-      body: payload,
-    }).catch(() => {});
-  } catch (_) {
-    // Falha silenciosa para nunca impedir o redirecionamento ao WhatsApp
+  // 5. Personalização da página de agradecimento (obrigado.html)
+  const titleEl = document.getElementById("thanks-title");
+  const waBtn = document.getElementById("thanks-whatsapp-btn");
+  if (titleEl || waBtn) {
+    try {
+      const raw = sessionStorage.getItem("lpp_lead");
+      if (raw) {
+        const data = JSON.parse(raw);
+        const first = String(data.nome || "").trim().split(/\s+/)[0];
+        if (titleEl && first) titleEl.textContent = `Obrigada pelo contato, ${first}!`;
+        if (waBtn && data.whatsappUrl) waBtn.href = data.whatsappUrl;
+      }
+    } catch (_) {}
   }
-}
-
-function showFeedback(el, text, type) {
-  el.textContent = text;
-  el.classList.add(type);
-}
+});
