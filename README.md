@@ -1,6 +1,6 @@
 # Landing Page Pronta
 
-Landing Page de alta conversão criada por **Jaqueline Carneiro** com foco em carregamento rápido, copy persuasiva, design *mobile-first* e estética **ARTPOP** (`#FFFFFF`, `#FF5841`, `#C53678`).
+Landing Page de alta conversão criada por **Jaqueline Carneiro** ([@landingpage.pronta](https://www.instagram.com/landingpage.pronta/)) com foco em carregamento rápido, copy persuasiva, design *mobile-first* e estética **ARTPOP** (`#FFFFFF`, `#FF5841`, `#C53678`).
 
 ## Estrutura do projeto
 

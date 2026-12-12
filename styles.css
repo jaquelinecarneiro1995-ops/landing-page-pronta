@@ -210,7 +210,7 @@ a {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background-color: #22C55E;
+  background-color: var(--orange);
   border: 1.5px solid var(--ink);
 }
 
@@ -278,7 +278,7 @@ a {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #22C55E ;
+  background-color: var(--orange);
   border: 1.5px solid var(--white);
 }
 
